@@ -39,7 +39,7 @@ SSDP_ADDR     = "239.255.255.250"
 SSDP_PORT     = 1900
 URL_BASE      = f"http://{config.SERVER_IP}:{config.HTTP_PORT}/"
 LOCATION      = f"{URL_BASE}description.xml"
-VERSION       = "1.17"   #additions for SLA5520s
+VERSION       = "1.18"   #ssdp modified for SLA5520s
 
 
 logging.basicConfig( level=getattr(logging, config.LOGLEVEL), format="%(levelname)s %(message)s")
@@ -131,33 +131,13 @@ async def log_requests(request, handler):
 
 def ssdp_notify():
 
-    msg = "\r\n".join([
-        "NOTIFY * HTTP/1.1",
-        f"HOST: {SSDP_ADDR}:{SSDP_PORT}",
-        f"CACHE-CONTROL: max-age={config.SSDP_TTL}",
-        "NT: upnp:rootdevice",
-        "NTS: ssdp:alive",
-
-        f"USN: uuid:{config.UUID}::upnp:rootdevice",
-        f"LOCATION: {LOCATION}",
-
-        "SERVER: Python UPnP Debug",
-        "",
-        ""
-    ])
-
-    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
-    sock.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 5)
-    sock.sendto(msg.encode(), (SSDP_ADDR, SSDP_PORT))
-    sock.close()
-
-def ssssdp_notify():
-
     notifies = [
-        ("upnp:rootdevice", f"uuid:{config.UUID}::upnp:rootdevice"),
-        (f"uuid:{config.UUID}", f"uuid:{config.UUID}"),
-        ("urn:schemas-upnp-org:device:MediaServer:1",
-         f"uuid:{config.UUID}::urn:schemas-upnp-org:device:MediaServer:1"),
+        ("upnp:rootdevice",                                        f"uuid:{config.UUID}::upnp:rootdevice"),
+        (f"uuid:{config.UUID}",                                    f"uuid:{config.UUID}"),
+        ("urn:schemas-upnp-org:device:MediaServer:1",              f"uuid:{config.UUID}::urn:schemas-upnp-org:device:MediaServer:1"),
+        ("urn:schemas-upnp-org:service:ConnectionManrager:1",      f"uuid:{config.UUID}::urn:schemas-upnp-org:service:ConnectionManager:1"),
+        ("urn:schemas-upnp-org:service:ContentDirectory:1",        f"uuid:{config.UUID}::urn:schemas-upnp-org:service:ContentDirectory:1"),
+        ("urn:microsoft.com:service:X_MS_MediaReceiverRegistar:1", f"uuid:{config.UUID}::urn:microsoft.com:service:X_MS_MediaReceiverRegistar:1"),
     ]
     msg=""
     for nt, usn in notifies:
@@ -169,7 +149,6 @@ def ssssdp_notify():
             f"NT: {nt}",
             "NTS: ssdp:alive",
             f"USN: {usn}",
-#            "SERVER: Linux UPnP/1.0 Python/1.0",
             "SERVER: Linux/5.10 UPnP/1.0 DLNADOC/1.50 Python/1.0",
             "",
             ""
@@ -192,7 +171,7 @@ def ssdp_loop():
         log.debug("SSDP NOTIFY sent")
         now = datetime.datetime.now()
         log.debug(now.strftime("%Y-%m-%d %H:%M:%S"))
-        time.sleep(30)
+        time.sleep(60)
 
 
 # =========================================================

@@ -73,7 +73,7 @@ SyslogIdentifier=ushare-music
 
 WorkingDirectory=/opt/ushare-server
 
-ExecStart=/opt/ushare-server/venv/bin/python /opt/ushare-server/ushare-server.py -p 49155 -n Music -r /media/music -o 10.0.2.100 -t 64000 -d WARNING
+ExecStart=/opt/ushare-server/venv/bin/python /opt/ushare-server/ushare-server.py -p 49155 -n Music -r /media/music -o 10.0.2.100 -t 1800 -d WARNING
 
 Restart=on-failure
 RestartSec=5
@@ -119,7 +119,5 @@ In the beginning of the development of this program there seemed something wrong
 
 I implemented a CDS_EVENT routine complete with subscription, timeout and unsubscribe facilities. This CDS_EVENT does not do anything: most clients don't use events.
 
-
-The Philips sla5520 has maybe a bug that removes servers after some time from it's screen. That does not happen on all sla5520's in my network but it happens quite often and mostly after an hour or so. The root cause may also be strange behavour of wifi routers. I found a solution for this problem in the form of a SSDP timeout constant. Normally you would set that for example to 1800 seconds but I set that to 64000 seconds (Completely legal according to UPnP rules). So the servers (in my case my ushare music and radio servers/lines) disappear after almost one day. A reboot is then necessary. It is quite common that UPnP clients find servers only during boot (and not later).
 
 I made some additions in the Python program for my SLA5520's. This code is marked by comments with SLA5520. The code is meant to change https into http n PLS files because these streamers do not support https. See also my repository "proxy".
